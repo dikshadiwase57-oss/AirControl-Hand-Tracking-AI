@@ -856,8 +856,14 @@ def normalize_landmarks(hand):
 
 def landmark_distance(vector_a, vector_b):
     """Return normalized RMSE between two landmark vectors."""
-    a = np.asarray(vector_a, dtype=np.float32)
-    b = np.asarray(vector_b, dtype=np.float32)
+    try:
+        a = np.asarray(vector_a, dtype=np.float32)
+        b = np.asarray(vector_b, dtype=np.float32)
+    except (ValueError, TypeError):
+        # A malformed/non-numeric sample (hand-edited or corrupted
+        # custom_gestures.json) should be treated as "no match", not
+        # crash gesture recognition for every other trained gesture.
+        return 999.0
 
     if a.shape != b.shape:
         return 999.0
